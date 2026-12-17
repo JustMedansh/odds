@@ -2,6 +2,7 @@ from __future__ import annotations
 from .profile.attributes import Stats, Personality, Skills
 from dataclasses import dataclass, field
 from src.map.world_map import Position
+from src.decisions import DecisionModule
 import random
 
 @dataclass
@@ -9,7 +10,8 @@ class Contestant:
     """Representation of a contestant"""
     name: str
     gender: str
-    stats: Stats
+    rng: random.Random
+    stats: Stats 
     personality: Personality = field(default_factory=Personality)
     skills: Skills = field(default_factory=Skills)
 
@@ -23,6 +25,9 @@ class Contestant:
 
     active_actions: list = field(default_factory=list)
 
+    def __post_init__(self) -> bool:
+        self.decision_module = DecisionModule(self)
+
     @property
     def alive(self) -> bool:
         return self.health > 0
@@ -33,6 +38,9 @@ class Contestant:
 
     def __str__(self):
         return f"{self.name}: {self.health}"
+    
+    def __repr__(self):
+        return self.__str__()
 
     def take_damage(self, dmg: int) -> None:
         """Reduce health by given amount"""
@@ -68,8 +76,17 @@ class Contestant:
 
         self.energy = min(100, self.energy + amt)
 
-def random_contestant(k: int) -> list[Contestant]:
+    def get_decision(self) -> ...:
+        return self.decision_module.get_decision()
+
+    def kill(self) -> None:
+        """Killing mechanism for debugging"""
+        self.take_damage(self.health)
+
+def random_contestant(k: int, rng: random.Random | None) -> list[Contestant]:
     """Get k contestants with randomized values, max 50 (temp.)"""
+
+    rng = rng or random.Random()
 
     if not 1 <= k <= 50:
         raise ValueError("Contestant count must be between 1 and 50")

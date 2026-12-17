@@ -1,6 +1,14 @@
 from .tags import StatTags, get_attribute_value
 from dataclasses import dataclass, field, fields
 from .generation import GenerationBias, generate_value, BIAS_TABLE
+import random
+
+def get_attribute_bias(tags: set, attribute_name: str) -> GenerationBias:
+    for tag in tags:
+        if tag.bias_target == attribute_name:
+            return tag.bias_type
+
+    return GenerationBias.NORMAL
 
 def validate_tags(tags: set) -> None:
     """Validate that no conflicting tags are present"""
@@ -13,16 +21,17 @@ def validate_tags(tags: set) -> None:
         if len(group) > 1:
             raise ValueError(f"Conflicting tags: {tuple(group)}")
 
-def generate_attributes(instance: Skills | Personality):
+def generate_attributes(instance: Skills | Personality, rng: random.Random):
     """Generate attribute values for given instance of Personality or Skills. To be used in __post_init__"""
-
+    
+    rng = rng or random.Random()
     validate_tags(instance.tags)
 
     for attribute in fields(instance):
         if attribute.name == "tags":
             continue
 
-        bias_key = GenerationBias.NORMAL
+        bias_key = get_attribute_bias(instance.tags, attribute.name)
         low, high = BIAS_TABLE[bias_key]
 
         setattr(
@@ -34,6 +43,7 @@ def generate_attributes(instance: Skills | Personality):
 @dataclass
 class Stats:
     """A record of the physical/social/cognitive abilities of a contestant. Determines the success of an action."""
+    rng: random.Random
     strength: float | StatTags.Attribute.Strength
     intelligence: float | StatTags.Attribute.Intelligence
     social: float | StatTags.Attribute.Social
@@ -50,7 +60,7 @@ class Stats:
 
         # Specialized
         self.perception = (self.intelligence * 0.8) + (self.social * 0.2)
-        self.survivability = (self.intelligence * 0.2) + (self.strength * 0.2)
+        self.survivability = (self.intelligence * 0.35) + (self.strength * 0.65)
         self.agility = (self.intelligence * 0.7) + (self.strength * 0.3)
         self.offensive_power = (self.intelligence * 0.25) + (self.strength * 0.75)
 
@@ -68,6 +78,7 @@ class Stats:
 class Personality:
     """Affects decision making of actions"""    
     tags: set = field(default_factory=set)
+    rng: random.Random
 
     sociability: int = field(init=False)
     assertiveness: int = field(init=False)
@@ -86,6 +97,7 @@ class Personality:
 class Skills:
     """Affects proficiency at specific actions. Skills are learnable."""    
     tags: set = field(default_factory=set)
+    rng: random.Random
 
     cooking: int = field(init=False)
     healing: int = field(init=False)

@@ -6,11 +6,12 @@ class GenerationBias(Enum):
     NORMAL = auto()
     HIGH = auto()
 
-def generate_value(minimum: int, maximum: int, bias: GenerationBias) -> float:
+def generate_value(minimum: int, maximum: int, bias: GenerationBias, rng: random.Random) -> float:
+    rng = rng or random.Random()
     values = range(minimum, maximum + 1)
     weights = generate_weights(minimum, maximum, bias)
 
-    return random.choices(values, weights, k=1)[0]
+    return rng.choices(values, weights, k=1)[0]
 
 def generate_weights(minimum: int, maximum: int, bias: GenerationBias) -> float:
     count = maximum - minimum + 1

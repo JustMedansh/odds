@@ -1,8 +1,4 @@
-from __future__ import annotations
-from .profile.attributes import Stats, Personality, Skills
-from dataclasses import dataclass, field
-from src.map.world_map import Position
-from src.decisions import DecisionModule
+from dataclasses import dataclass
 import random
 
 @dataclass
@@ -11,30 +7,13 @@ class Contestant:
     name: str
     gender: str
     rng: random.Random
-    stats: Stats 
-    personality: Personality = field(default_factory=Personality)
-    skills: Skills = field(default_factory=Skills)
 
     health: float = 100
     energy: float = 100
 
-    position: Position = Position(0, 0)
-
-    armor: float = 0.0
-    weapon: float = 0.0
-
-    active_actions: list = field(default_factory=list)
-
-    def __post_init__(self) -> bool:
-        self.decision_module = DecisionModule(self)
-
     @property
     def alive(self) -> bool:
         return self.health > 0
-
-    def set_position(self, new_pos: Position) -> None:
-        """Set the position of the current contestant"""
-        self.position = new_pos
 
     def __str__(self):
         return f"{self.name}: {self.health}"
@@ -63,6 +42,9 @@ class Contestant:
         """Reduce energy by given amount"""
         if amt < 0:
             raise ValueError("Reduction cannot be negative")
+
+        if not self.alive:
+            return
         
         self.energy = max(0, self.energy - amt)
         
@@ -76,12 +58,12 @@ class Contestant:
 
         self.energy = min(100, self.energy + amt)
 
-    def get_decision(self) -> ...:
-        return self.decision_module.get_decision()
-
     def kill(self) -> None:
         """Killing mechanism for debugging"""
         self.take_damage(self.health)
+
+def make_contestant(name: str, gender: str, rng: random.Random):
+    return Contestant(name, gender, rng)
 
 def random_contestant(k: int, rng: random.Random | None) -> list[Contestant]:
     """Get k contestants with randomized values, max 50 (temp.)"""
@@ -118,11 +100,11 @@ def random_contestant(k: int, rng: random.Random | None) -> list[Contestant]:
     ]
 
     contestants = []
-    random.shuffle(MALE_NAMES)
-    random.shuffle(FEMALE_NAMES)
+    rng.shuffle(MALE_NAMES)
+    rng.shuffle(FEMALE_NAMES)
     
     for _ in range(k):
-        gender = random.choice(['M', 'F'])
+        gender = rng.choice(['M', 'F'])
 
         if gender == 'M':
             name = MALE_NAMES[-1]
@@ -132,8 +114,8 @@ def random_contestant(k: int, rng: random.Random | None) -> list[Contestant]:
             name = FEMALE_NAMES[-1]
             FEMALE_NAMES.pop()
 
-        skills = [random.randint(1, 10) for _ in range(3)]
-        stats = Stats(skills[0], skills[1], skills[2])
-        contestants.append(Contestant(name, gender, stats))
+        # skills = [rng.randint(1, 10) for _ in range(3)]
+        # stats = Stats(skills[0], skills[1], skills[2])
+        contestants.append(make_contestant(name, gender, rng))
 
     return contestants

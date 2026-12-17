@@ -62,10 +62,11 @@ class Contestant:
         """Killing mechanism for debugging"""
         self.take_damage(self.health)
 
-def make_contestant(name: str, gender: str, rng: random.Random):
+def make_contestant(name: str, gender: str, rng: random.Random) -> Contestant:
+    """Make a contestant onjec"""
     return Contestant(name, gender, rng)
 
-def random_contestant(k: int, rng: random.Random | None) -> list[Contestant]:
+def random_contestants(k: int, rng: random.Random | None) -> list[Contestant]:
     """Get k contestants with randomized values, max 50 (temp.)"""
 
     rng = rng or random.Random()

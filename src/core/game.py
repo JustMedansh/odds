@@ -1,8 +1,16 @@
+from src.contestants.contestant import random_contestants
+from src.contestants.manager import ContestantManager
+import random
+
 class Game:
     """Orchestrates the entire simulation"""
     def __init__(self):
         # TODO: take care of dependencies
         self.running = False
+        self.rng = random.Random(42) # the meaning of life, the universe, and everything!
+        self.contestants = random_contestants(10, self.rng)
+        self.contestant_manager = ContestantManager(self.contestants)
+        self.ticks = 0
 
     def start(self):
         """Start the simulation"""
@@ -12,6 +20,7 @@ class Game:
     def run(self):
         """Run the simulation by calling tick() repeatedly"""
         while self.running:
+            self.ticks += 1
             if self.tick():
                 self.running = False
                 
@@ -19,8 +28,11 @@ class Game:
 
     def tick(self):
         """Advance the simulation by a tick"""
-        # TODO: implement
-        return True
+        unlucky = self.rng.choice(self.contestant_manager.living)
+        unlucky.take_damage(10)
+        print(self.ticks, self.contestant_manager.living)
+        if len(self.contestant_manager.living) < 2:
+            return True
 
     def end(self):
         """Ends the simulation"""

@@ -1,5 +1,5 @@
-from src.contestants.contestant import random_contestants
-from src.contestants.manager import ContestantManager
+from src.contestants import ContestantManager, random_contestants
+from src.actions import Attack
 import random
 
 class Game:
@@ -29,7 +29,13 @@ class Game:
     def tick(self):
         """Advance the simulation by a tick"""
         unlucky = self.rng.choice(self.contestant_manager.living)
-        unlucky.take_damage(10)
+        lucky = self.rng.choice([c for c in self.contestant_manager.living if c != unlucky])
+        attack = Attack(lucky, unlucky)
+        attack.start()
+        attack.tick()
+        attack.tick()
+        attack.tick()
+        attack.tick()
         print(self.ticks, self.contestant_manager.living)
         if len(self.contestant_manager.living) < 2:
             return True

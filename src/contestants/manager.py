@@ -1,4 +1,5 @@
 class ContestantManager:
+    """Manages contestants"""
     def __init__(self, contestants):
         self.contestants = contestants
 

@@ -21,14 +21,14 @@ class Contestant:
     def __repr__(self):
         return self.__str__()
 
-    def take_damage(self, dmg: int) -> None:
+    def reduce_health(self, dmg: int) -> None:
         """Reduce health by given amount"""
         if dmg < 0:
             raise ValueError("Damage cannot be negative")
         
         self.health = max(0, self.health - dmg)
     
-    def heal(self, amt: int) -> None:
+    def add_health(self, amt: int) -> None:
         """Heal the contestant by given amount"""
         if amt < 0:
             raise ValueError("Healing cannot be negative")
@@ -60,7 +60,7 @@ class Contestant:
 
     def kill(self) -> None:
         """Killing mechanism for debugging"""
-        self.take_damage(self.health)
+        self.reduce_health(self.health)
 
 def make_contestant(name: str, gender: str, rng: random.Random) -> Contestant:
     """Make a contestant onjec"""
